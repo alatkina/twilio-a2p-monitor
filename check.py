@@ -646,6 +646,15 @@ def classify_main_number(friendly, service_names, subaccounts):
         return UNNAMED, UNNAMED, "Give the number a partner name to identify it", []
 
     matches = match_subaccounts(texts, subaccounts)
+
+    # Name before " - " written differently from the subaccount, e.g.
+    # "Linn Coop - Cash Bids" vs subaccount "LinnCoop" (spaces don't matter)
+    if not matches:
+        guess = guess_partner_name(friendly)
+        sub_name = find_subaccount(guess, subaccounts) if guess else None
+        if sub_name:
+            matches = [sub_name]
+
     if matches:
         return (HAS_SUBACCOUNT, ", ".join(matches),
                 "Check: should it move to that subaccount?", matches)
