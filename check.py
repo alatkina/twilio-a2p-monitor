@@ -697,10 +697,13 @@ def get_subaccounts(apply_filter=True):
     if not data:
         return []
 
+    # Closed subaccounts are gone for good: leave them out of every tab
+    # (and out of name matching, so their numbers aren't sent to a dead account)
     accounts = [
         account
         for account in data.get("accounts", [])
         if account.get("sid") != MASTER_SID
+        and (account.get("status") or "").lower() != "closed"
     ]
 
     if ACCOUNT_FILTER and apply_filter:
